@@ -1,0 +1,30 @@
+# Build outputs
+[Bb]in
+[Oo]bj
+.exe
+.dll
+.pdb
+.mdb
+
+# Visual Studio usersolution files
+.vs
+.suo
+.user
+.userosscache
+.sln.docstates
+.userprefs
+
+# ReSharper  Rider cache
+_ReSharper
+.sln.iml
+
+# Common temporary files
+.log
+.tmp
+.cache
+.vspscc
+.vssscc
+.builds
+
+# Windows image file caches
+Thumbs.db
