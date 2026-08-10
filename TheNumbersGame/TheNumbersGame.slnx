@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="../FileHandling/FileHandling.csproj" />
+  <Project Path="../GameEngine/GameEngine.csproj" />
+  <Project Path="../GeneralGameStructures/GeneralGameStructures.csproj" />
   <Project Path="TheNumbersGame.csproj" />
 </Solution>
