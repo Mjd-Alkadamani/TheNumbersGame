@@ -8,24 +8,24 @@ using System.Threading;
 
 namespace GeneralStructures
 {
-    public enum QDifficulty { Easy, Medium, Hard, OverKill };
+    public enum QDifficulty { Easy, Medium, Hard };
     public enum QType { Addition, Subtraction, Multiplication, Division, Equations, QuadraticE };
     public enum GType { TimeLimited, QuestionLimited };
 
     public class Question
     {
-        public Question(QDifficulty Difficulty, QType Type, uint? QuestionTime, float FirstNumber, float SecondNumber, float RightAnswer)
+        public Question(QDifficulty difficulty, QType type, uint? questionTime, float firstNumber, float secondNumber, float rightAnswer)
         {
-            this.Difficulty = Difficulty;
-            this.Type = Type;
+            this.Difficulty = difficulty;
+            this.Type = type;
 
-            this.QuestionTime = QuestionTime;
+            this.QuestionTime = questionTime;
 
-            this.FirstNumber = FirstNumber;
-            this.SecondNumber = SecondNumber;
+            this.FirstNumber = firstNumber;
+            this.SecondNumber = secondNumber;
             this.ThirdNumber = null;
 
-            this.RightAnswer = RightAnswer;
+            this.RightAnswer = rightAnswer;
             this.SecondRightAnswer = null;
 
 
@@ -39,19 +39,19 @@ namespace GeneralStructures
 
         }
 
-        public Question(QDifficulty Difficulty, uint? QuestionTime, float FirstNumber, float SecondNumber, float ThirdNumber, float RightAnswer, float SecondRightAnswer)
+        public Question(QDifficulty difficulty, uint? questionTime, float firstNumber, float secondNumber, float thirdNumber, float rightAnswer, float secondRightAnswer)
         {
-            this.Difficulty = Difficulty;
+            this.Difficulty = difficulty;
             this.Type = QType.QuadraticE;
 
-            this.QuestionTime = QuestionTime;
+            this.QuestionTime = questionTime;
 
-            this.FirstNumber = FirstNumber;
-            this.SecondNumber = SecondNumber;
-            this.ThirdNumber = ThirdNumber;
+            this.FirstNumber = firstNumber;
+            this.SecondNumber = secondNumber;
+            this.ThirdNumber = thirdNumber;
 
-            this.RightAnswer = RightAnswer;
-            this.SecondRightAnswer = SecondRightAnswer;
+            this.RightAnswer = rightAnswer;
+            this.SecondRightAnswer = secondRightAnswer;
 
 
             this.QuestionStartingTime = null;
@@ -66,7 +66,7 @@ namespace GeneralStructures
         public delegate void TimeIsUpEvent();
         public event TimeIsUpEvent OnQTimeEnds;
 
-        Thread QuestionCountDownThread;
+        private Thread _questionCountDownThread;
 
         public float FirstNumber { get; }
         public float SecondNumber { get; }
@@ -99,7 +99,7 @@ namespace GeneralStructures
         public uint? TimeTaken { get; private set; }
         public uint PointsGained { get; private set; }
 
-        private void _CountDown()
+        private void CountDown()
         {
             // It starts counting from the starting point
             Thread.Sleep((int)(this.QuestionTime / 1000));
@@ -119,15 +119,15 @@ namespace GeneralStructures
 
             if (this.QuestionTime != null)
             {
-                QuestionCountDownThread = new Thread(() => _CountDown());
+                _questionCountDownThread = new Thread(() => CountDown());
 
-                QuestionCountDownThread.Start();
+                _questionCountDownThread.Start();
             }
 
             return true;
         }
 
-        public bool Answer(uint TimerTime, float Answer, bool IsRight, uint PointsGained)
+        public bool Answer(uint timerTime, float answer, bool isRight, uint pointsGained)
         {
             if (this.QuestionStartingTime == null)
                 return false;
@@ -135,26 +135,26 @@ namespace GeneralStructures
             if (this.TimeTaken != null) // if it's Answered / Skipped / ended it can not be answered
                 return false;
 
-            QuestionCountDownThread.Abort();
+            _questionCountDownThread.Abort();
 
-            var QTimeTaken = (uint)(TimerTime - QuestionStartingTime);
+            uint qTimeTaken = (uint)(timerTime - QuestionStartingTime);
 
             if (this.QuestionTime != null)
-                if (this.QuestionTime < QTimeTaken)
+                if (this.QuestionTime < qTimeTaken)
                 {
                     this.TimeTaken = this.QuestionTime;
                     return false;
                 }
 
-            this.UserAnswer = Answer;
-            this.TimeTaken = QTimeTaken;
-            this.IsRightAnswer = IsRight;
-            this.PointsGained = PointsGained;
+            this.UserAnswer = answer;
+            this.TimeTaken = qTimeTaken;
+            this.IsRightAnswer = isRight;
+            this.PointsGained = pointsGained;
 
             return true;
         }
 
-        public bool SkipQuestion(uint TimerTime)
+        public bool SkipQuestion(uint timerTime)
         {
             if (this.QuestionStartingTime == null)
                 return false;
@@ -162,11 +162,11 @@ namespace GeneralStructures
             if (this.TimeTaken != null) // if it's Answered / Skipped / ended it can not be Skipped 
                 return false;
 
-            QuestionCountDownThread.Abort();
+            _questionCountDownThread.Abort();
 
-            var QTimeTaken = (uint)(TimerTime - QuestionStartingTime);
+            uint qTimeTaken = (uint)(timerTime - QuestionStartingTime);
 
-            this.TimeTaken = QTimeTaken;
+            this.TimeTaken = qTimeTaken;
 
             return true;
         }
@@ -177,36 +177,36 @@ namespace GeneralStructures
 
     public class GameStatistics
     {
-        public GameStatistics(GType GameType)
+        public GameStatistics(GType qameType)
         {
-            this.GameType = GameType;
-            this._GameTimeTaken = null;
+            this.GameType = qameType;
+            this._gameTimeTaken = null;
             this.TotalPoints = 0;
         }
 
         public GType GameType { get; }
 
-        private uint? _GameTimeTaken;
+        private uint? _gameTimeTaken;
         public uint? GameTimeTaken
         {
             get
             {
-                return _GameTimeTaken;
+                return _gameTimeTaken;
             }
             set
             {
-                if (_GameTimeTaken == null)
-                    _GameTimeTaken = value;
+                if (_gameTimeTaken == null)
+                    _gameTimeTaken = value;
                 else
                     return;
             }
         }              
         
-        public uint NumberOfTimedOutQuestions { get; private set; }
-        public uint NumberOfSkippedQuestions { get; private set; }
-        public uint NumberOfWrongAnswers { get; private set; }
-        public uint NumberOfRightAnswers { get; private set; }
-        public uint TotalPoints { get; private set; }
+        public ushort NumberOfTimedOutQuestions { get; private set; }
+        public ushort NumberOfSkippedQuestions { get; private set; }
+        public ushort NumberOfWrongAnswers { get; private set; }
+        public ushort NumberOfRightAnswers { get; private set; }
+        public ushort TotalPoints { get; private set; }
 
 
         public bool AddOneToTimedOut()
@@ -214,21 +214,21 @@ namespace GeneralStructures
             if (GameType == GType.TimeLimited)
                 return false;
 
-            NumberOfTimedOutQuestions = (uint) (NumberOfTimedOutQuestions + 1);
+            NumberOfTimedOutQuestions = (ushort) (NumberOfTimedOutQuestions + 1);
             return true;
         }
         public void AddOneToSkipped()
         {
-            NumberOfSkippedQuestions = (uint)(NumberOfSkippedQuestions + 1);
+            NumberOfSkippedQuestions = (ushort) (NumberOfSkippedQuestions + 1);
         }
         public void AddOneToWrongAnswers()
         {
-            NumberOfWrongAnswers = (uint)(NumberOfWrongAnswers + 1);
+            NumberOfWrongAnswers = (ushort) (NumberOfWrongAnswers + 1);
         }
-        public void AddOneToRightAnswers(uint GainedPoints)
+        public void AddOneToRightAnswers(ushort GainedPoints)
         {
-            NumberOfRightAnswers = (uint)(NumberOfRightAnswers + 1);
-            TotalPoints = (uint)(TotalPoints + GainedPoints);
+            NumberOfRightAnswers = (ushort) (NumberOfRightAnswers + 1);
+            TotalPoints = (ushort) (TotalPoints + GainedPoints);
         }
 
 
