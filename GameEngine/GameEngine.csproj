@@ -45,6 +45,10 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\FileHandling\FileHandling.csproj">
+      <Project>{91d1322d-da60-4962-88af-43fa87a9dd36}</Project>
+      <Name>FileHandling</Name>
+    </ProjectReference>
     <ProjectReference Include="..\GeneralGameStructures\GeneralGameStructures.csproj">
       <Project>{1daa2357-3b9c-4509-8a6f-2d2c8b910d5a}</Project>
       <Name>GeneralGameStructures</Name>

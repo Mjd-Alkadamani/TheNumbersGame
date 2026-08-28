@@ -44,5 +44,11 @@
     <Compile Include="File.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GeneralGameStructures\GeneralGameStructures.csproj">
+      <Project>{1daa2357-3b9c-4509-8a6f-2d2c8b910d5a}</Project>
+      <Name>GeneralGameStructures</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

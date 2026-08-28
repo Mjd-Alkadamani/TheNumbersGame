@@ -1,6 +1,6 @@
 <Solution>
-  <Project Path="../FileHandling/FileHandling.csproj" />
-  <Project Path="../GameEngine/GameEngine.csproj" />
-  <Project Path="../GeneralGameStructures/GeneralGameStructures.csproj" />
-  <Project Path="TheNumbersGame.csproj" />
+  <Project Path="../FileHandling/FileHandling.csproj" Id="91d1322d-da60-4962-88af-43fa87a9dd36" />
+  <Project Path="../GameEngine/GameEngine.csproj" Id="3d8198be-c802-4e6c-bbea-7839ed817775" />
+  <Project Path="../GeneralGameStructures/GeneralGameStructures.csproj" Id="1daa2357-3b9c-4509-8a6f-2d2c8b910d5a" />
+  <Project Path="TheNumbersGame.csproj" Id="07840015-98f6-455a-b4a5-1b7297453019" />
 </Solution>
