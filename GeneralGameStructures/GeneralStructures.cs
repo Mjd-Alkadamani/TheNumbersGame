@@ -63,11 +63,6 @@ namespace GeneralStructures
             this.PointsGained = 0;
         }
 
-        public delegate void TimeIsUpEvent();
-        public event TimeIsUpEvent OnQTimeEnds;
-
-        private Thread _questionCountDownThread;
-
         public float FirstNumber { get; }
         public float SecondNumber { get; }
         public float? ThirdNumber { get; }
@@ -99,30 +94,12 @@ namespace GeneralStructures
         public uint? TimeTaken { get; private set; }
         public uint PointsGained { get; private set; }
 
-        private void CountDown()
-        {
-            // It starts counting from the starting point
-            Thread.Sleep((int)(this.QuestionTime / 1000));
-
-            if (this.TimeTaken == null)
-                this.TimeTaken = this.QuestionTime;
-
-            OnQTimeEnds?.Invoke();
-        }
-
         public bool Start(uint StartingQuestionTime)
         {
             if (this.QuestionStartingTime != null)
                 return false;
 
             this.QuestionStartingTime = StartingQuestionTime;
-
-            if (this.QuestionTime != null)
-            {
-                _questionCountDownThread = new Thread(() => CountDown());
-
-                _questionCountDownThread.Start();
-            }
 
             return true;
         }
@@ -132,10 +109,8 @@ namespace GeneralStructures
             if (this.QuestionStartingTime == null)
                 return false;
 
-            if (this.TimeTaken != null) // if it's Answered / Skipped / ended it can not be answered
+            if (this.IsQuestionDone) // if it's Answered / Skipped / ended it can not be answered
                 return false;
-
-            _questionCountDownThread.Abort();
 
             uint qTimeTaken = (uint)(timerTime - QuestionStartingTime);
 
@@ -161,8 +136,6 @@ namespace GeneralStructures
 
             if (this.TimeTaken != null) // if it's Answered / Skipped / ended it can not be Skipped 
                 return false;
-
-            _questionCountDownThread.Abort();
 
             uint qTimeTaken = (uint)(timerTime - QuestionStartingTime);
 
