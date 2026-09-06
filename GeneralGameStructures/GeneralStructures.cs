@@ -8,13 +8,13 @@ using System.Threading;
 
 namespace GeneralStructures
 {
-    public enum QDifficulty { Easy, Medium, Hard };
-    public enum QType { Addition, Subtraction, Multiplication, Division, Equations, QuadraticE };
-    public enum GType { TimeLimited, QuestionLimited };
+    public enum QuestionDifficulty { Easy, Medium, Hard };
+    public enum QuestionType { Addition, Subtraction, Multiplication, Division, Equations, QuadraticEquations };
+    public enum GameMode { TimeLimited, QuestionLimited };
 
     public class Question
     {
-        public Question(QDifficulty difficulty, QType type, uint? questionTime, float firstNumber, float secondNumber, float rightAnswer)
+        public Question(QuestionDifficulty difficulty, QuestionType type, uint? questionTime, float firstNumber, float secondNumber, float rightAnswer)
         {
             this.Difficulty = difficulty;
             this.Type = type;
@@ -39,10 +39,10 @@ namespace GeneralStructures
 
         }
 
-        public Question(QDifficulty difficulty, uint? questionTime, float firstNumber, float secondNumber, float thirdNumber, float rightAnswer, float secondRightAnswer)
+        public Question(QuestionDifficulty difficulty, uint? questionTime, float firstNumber, float secondNumber, float thirdNumber, float rightAnswer, float secondRightAnswer)
         {
             this.Difficulty = difficulty;
-            this.Type = QType.QuadraticE;
+            this.Type = QuestionType.QuadraticEquations;
 
             this.QuestionTime = questionTime;
 
@@ -70,8 +70,8 @@ namespace GeneralStructures
         public float RightAnswer { get; }
         public float? SecondRightAnswer { get; } // For Quadratic equations 
         
-        public QDifficulty Difficulty { get; }
-        public QType Type { get; }
+        public QuestionDifficulty Difficulty { get; }
+        public QuestionType Type { get; }
         public uint? QuestionTime { get; } // in mS
 
         public bool IsQuestionDone // Answered / Skipped / Time Ended
@@ -150,14 +150,14 @@ namespace GeneralStructures
 
     public class GameStatistics
     {
-        public GameStatistics(GType qameType)
+        public GameStatistics(GameMode qameType)
         {
             this.GameType = qameType;
             this._gameTimeTaken = null;
             this.TotalPoints = 0;
         }
 
-        public GType GameType { get; }
+        public GameMode GameType { get; }
 
         private uint? _gameTimeTaken;
         public uint? GameTimeTaken
@@ -184,7 +184,7 @@ namespace GeneralStructures
 
         public bool AddOneToTimedOut()
         {
-            if (GameType == GType.TimeLimited)
+            if (GameType == GameMode.TimeLimited)
                 return false;
 
             NumberOfTimedOutQuestions = (ushort) (NumberOfTimedOutQuestions + 1);

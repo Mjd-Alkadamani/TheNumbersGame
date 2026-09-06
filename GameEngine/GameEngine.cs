@@ -21,7 +21,7 @@ namespace GameEngine
     {
         private ushort _data;
 
-        public GameSettings(short? numberOfQuestions, QDifficulty? addition, QDifficulty? subtraction, QDifficulty? multiplication, QDifficulty? division, QDifficulty? equations, QDifficulty? quadraticE)
+        public GameSettings(short? numberOfQuestions, QuestionDifficulty? addition, QuestionDifficulty? subtraction, QuestionDifficulty? multiplication, QuestionDifficulty? division, QuestionDifficulty? equations, QuestionDifficulty? quadraticE)
         {
             this._data = 0;
             this.NumberOfQuestions = numberOfQuestions;
@@ -35,23 +35,23 @@ namespace GameEngine
         }
 
         public short? NumberOfQuestions { get; }
-        public GType GameType { get { return NumberOfQuestions == null ? GType.TimeLimited : GType.QuestionLimited; } }
+        public GameMode GameType { get { return NumberOfQuestions == null ? GameMode.TimeLimited : GameMode.QuestionLimited; } }
 
-        public QDifficulty? Addition
+        public QuestionDifficulty? Addition
         { get { return ReadFromTheShort(0); } }
-        public QDifficulty? Subtraction
+        public QuestionDifficulty? Subtraction
         { get { return ReadFromTheShort(2); } }
-        public QDifficulty? Multiplication
+        public QuestionDifficulty? Multiplication
         { get { return ReadFromTheShort(4); } }
-        public QDifficulty? Division
+        public QuestionDifficulty? Division
         { get { return ReadFromTheShort(6); } }
-        public QDifficulty? Equations
+        public QuestionDifficulty? Equations
         { get { return ReadFromTheShort(8); } }
-        public QDifficulty? QuadraticE
+        public QuestionDifficulty? QuadraticE
         { get { return ReadFromTheShort(10); } }
 
 
-        private void WriteOnTheShort(QDifficulty? difficultyToWrite, int indexOfTheFirstBit)
+        private void WriteOnTheShort(QuestionDifficulty? difficultyToWrite, int indexOfTheFirstBit)
         {
             if (indexOfTheFirstBit < 0 || indexOfTheFirstBit > 10 || indexOfTheFirstBit % 2 != 0)
                 return;
@@ -59,8 +59,8 @@ namespace GameEngine
             bool currentFirstBit = Convert.ToBoolean((short)Math.Pow(2, indexOfTheFirstBit) & _data);
             bool currentSecondBit = Convert.ToBoolean((short)Math.Pow(2, indexOfTheFirstBit + 1) & _data);
 
-            bool desiredFirstBit = (difficultyToWrite == QDifficulty.Hard || difficultyToWrite == QDifficulty.Easy);
-            bool desiredSecondBit = (difficultyToWrite == QDifficulty.Hard || difficultyToWrite == QDifficulty.Medium);
+            bool desiredFirstBit = (difficultyToWrite == QuestionDifficulty.Hard || difficultyToWrite == QuestionDifficulty.Easy);
+            bool desiredSecondBit = (difficultyToWrite == QuestionDifficulty.Hard || difficultyToWrite == QuestionDifficulty.Medium);
 
             if (currentFirstBit != desiredFirstBit)
                 _data = (ushort)(_data ^ (int)Math.Pow(2, indexOfTheFirstBit));
@@ -68,7 +68,7 @@ namespace GameEngine
             if (currentSecondBit != desiredSecondBit)
                 _data = (ushort)(_data ^ (int)Math.Pow(2, indexOfTheFirstBit + 1));
         }
-        private QDifficulty? ReadFromTheShort(int indexOfTheFirstBit)
+        private QuestionDifficulty? ReadFromTheShort(int indexOfTheFirstBit)
         {
             if (indexOfTheFirstBit < 0 || indexOfTheFirstBit > 10 || indexOfTheFirstBit % 2 != 0)
                 return null;
@@ -86,7 +86,7 @@ namespace GameEngine
             if (count == 0)
                 return null;
             else
-                return (QDifficulty)(count - 1);
+                return (QuestionDifficulty)(count - 1);
         }
 
     }
