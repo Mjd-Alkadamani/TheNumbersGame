@@ -4,17 +4,22 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 using System.Linq;
+using System.Net.NetworkInformation;
+using System.Reflection.Emit;
 using System.Runtime.Remoting.Channels;
 using System.Security.AccessControl;
 using System.Security.Permissions;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
+using System.Timers;
 
 namespace GameEngine
 {
 
     public struct GameSettings
     {
+        private ushort _data;
 
         public GameSettings(short? numberOfQuestions, QDifficulty? addition, QDifficulty? subtraction, QDifficulty? multiplication, QDifficulty? division, QDifficulty? equations, QDifficulty? quadraticE)
         {
@@ -29,7 +34,24 @@ namespace GameEngine
             WriteOnTheShort(quadraticE,10);
         }
 
-        private void WriteOnTheShort(QDifficulty? difficultyToWrite,int indexOfTheFirstBit)
+        public short? NumberOfQuestions { get; }
+        public GType GameType { get { return NumberOfQuestions == null ? GType.TimeLimited : GType.QuestionLimited; } }
+
+        public QDifficulty? Addition
+        { get { return ReadFromTheShort(0); } }
+        public QDifficulty? Subtraction
+        { get { return ReadFromTheShort(2); } }
+        public QDifficulty? Multiplication
+        { get { return ReadFromTheShort(4); } }
+        public QDifficulty? Division
+        { get { return ReadFromTheShort(6); } }
+        public QDifficulty? Equations
+        { get { return ReadFromTheShort(8); } }
+        public QDifficulty? QuadraticE
+        { get { return ReadFromTheShort(10); } }
+
+
+        private void WriteOnTheShort(QDifficulty? difficultyToWrite, int indexOfTheFirstBit)
         {
             if (indexOfTheFirstBit < 0 || indexOfTheFirstBit > 10 || indexOfTheFirstBit % 2 != 0)
                 return;
@@ -46,10 +68,9 @@ namespace GameEngine
             if (currentSecondBit != desiredSecondBit)
                 _data = (ushort)(_data ^ (int)Math.Pow(2, indexOfTheFirstBit + 1));
         }
-
-        private QDifficulty? ReadFromTheShort (int indexOfTheFirstBit)
+        private QDifficulty? ReadFromTheShort(int indexOfTheFirstBit)
         {
-            if (indexOfTheFirstBit < 0 || indexOfTheFirstBit > 10 || indexOfTheFirstBit % 2 != 0) 
+            if (indexOfTheFirstBit < 0 || indexOfTheFirstBit > 10 || indexOfTheFirstBit % 2 != 0)
                 return null;
 
             bool firstBit = Convert.ToBoolean((short)Math.Pow(2, indexOfTheFirstBit) & _data);
@@ -68,31 +89,81 @@ namespace GameEngine
                 return (QDifficulty)(count - 1);
         }
 
-        private ushort _data;
-        public short? NumberOfQuestions { get; }
-        public GType GameType { get { return NumberOfQuestions == null ? GType.TimeLimited : GType.QuestionLimited; } }
-
-        public QDifficulty? Addition
-        { get { return ReadFromTheShort(0); } }
-        public QDifficulty? Subtraction
-        { get { return ReadFromTheShort(2); } }
-        public QDifficulty? Multiplication
-        { get { return ReadFromTheShort(4); } }
-        public QDifficulty? Division
-        { get { return ReadFromTheShort(6); } }
-        public QDifficulty? Equations
-        { get { return ReadFromTheShort(8); } }
-        public QDifficulty? QuadraticE
-        { get { return ReadFromTheShort(10); } }
     }
 
     public class GameEngine
     {
-        GameEngine() 
+        private bool _isGameOngoing = false;
+        private List<Question> _allQuestions;
+
+        public GameEngine()
         {
+
         }
 
+        public class Clock
+        {
+            private System.Timers.Timer _timer;
+            private Dictionary<uint, List<Action>> _scheduledEvents;
+            private readonly object _dictionaryLock = new object();
 
 
+            public Clock()
+            {
+                _timer = new System.Timers.Timer(1)
+                {
+                    AutoReset = true
+                };
+                _timer.Elapsed += (sender, e) => Tick();
+                _timer.Start();
+
+                _scheduledEvents = new Dictionary<uint, List<Action>>(5);
+            }
+
+            private void Tick()
+            {
+                ClockTime += 1;
+                uint nowTime = ClockTime;
+
+                Action [] functionsToCall = null;
+
+                lock (_dictionaryLock)
+                {
+                    if (_scheduledEvents.TryGetValue(nowTime, out List<Action> actions))
+                    {
+                        functionsToCall = actions.ToArray();
+                        _scheduledEvents.Remove(nowTime);
+                    }
+                }
+
+                if (functionsToCall != null)
+                    foreach (Action fun in functionsToCall)
+                        fun.Invoke();
+
+            }
+
+            public uint ClockTime { get; private set; } // in mS
+
+            public void AddEvent(uint fireAfter,Action functionToCall) // in ms
+            {
+                fireAfter += ClockTime;
+
+                lock (_dictionaryLock)
+                {
+                    if (_scheduledEvents.TryGetValue(fireAfter, out List<Action> existingList))
+                        existingList.Add(functionToCall);
+                    else
+                    {
+                        List<Action> listOfActions = new List<Action>(2);
+                        listOfActions.Add(functionToCall);
+
+                        _scheduledEvents.Add(fireAfter, listOfActions);
+                    }
+                }
+            }
+        
+        }
+
+        
     }
 }
